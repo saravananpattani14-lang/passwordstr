@@ -1,0 +1,21 @@
+# Core web framework
+Flask>=2.3.0
+
+# PDF generation
+reportlab>=4.0.0
+
+# HTTP requests (for HaveIBeenPwned API)
+requests>=2.28.0
+
+# ──────────────────────────────────────────────────────────
+# PRODUCTION RECOMMENDATION: Replace SHA-256 password storage
+# with one of these battle-tested hashing libraries:
+#
+#   bcrypt>=4.0.0          — pip install bcrypt
+#   argon2-cffi>=21.3.0   — pip install argon2-cffi  (preferred by NIST)
+#
+# To switch, update utils.py:
+#   import bcrypt
+#   hash_password:   return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
+#   verify_password: return bcrypt.checkpw(pw.encode(), stored.encode())
+# ──────────────────────────────────────────────────────────

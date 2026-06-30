@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Flask
+instance/
+.webassets-cache
+
+# Database (exclude from repo — each user creates their own)
+database.db
+*.sqlite
+*.sqlite3
+
+# Environment variables (NEVER commit secrets)
+.env
+.flaskenv
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Screenshots (add real ones before committing)
+screenshots/*.png
+screenshots/*.jpg
+screenshots/*.webp
+
+# Temporary files
+*.tmp
+*.bak

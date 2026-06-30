@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔒 Password Strength Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <!-- Google Fonts: Space Grotesk (display) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="dark">
+
+  <!-- ───────────────────────── HEADER ───────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🔒</span>
+        <span class="logo-text">PassGuard</span>
+      </div>
+      <nav class="header-nav">
+        <button id="btn-analyzer"  class="nav-tab active">Analyzer</button>
+        <button id="btn-generator" class="nav-tab">Generator</button>
+        <button id="btn-history"   class="nav-tab">History</button>
+      </nav>
+      <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle dark/light mode">🌙</button>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── MAIN ───────────────────────── -->
+  <main>
+
+    <!-- ══════════════════ ANALYZER PANEL ══════════════════ -->
+    <section id="panel-analyzer" class="panel active">
+
+      <div class="hero-headline">
+        <h1>How strong is your password?</h1>
+        <p class="subtitle">Real-time analysis · Entropy scoring · Breach detection</p>
+      </div>
+
+      <!-- Password Input Card -->
+      <div class="card input-card">
+        <label class="field-label" for="password-input">Enter a password to analyze</label>
+        <div class="input-wrap">
+          <input
+            id="password-input"
+            type="password"
+            class="password-field"
+            placeholder="Type or paste your password…"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="512"
+          />
+          <button id="toggle-visibility" class="icon-btn vis-btn" title="Show/hide password" aria-label="Toggle password visibility">👁</button>
+        </div>
+
+        <!-- Strength Meter -->
+        <div class="meter-wrap">
+          <div class="meter-track">
+            <div id="meter-bar" class="meter-bar" style="width:0%;background:#f44336"></div>
+          </div>
+          <div class="meter-labels">
+            <span>Very Weak</span><span>Weak</span><span>Medium</span><span>Strong</span><span>Very Strong</span>
+          </div>
+        </div>
+
+        <!-- Score Badge -->
+        <div class="score-row">
+          <div class="score-badge">
+            <span id="score-number">0</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div id="strength-label" class="strength-label">—</div>
+          <div id="entropy-badge" class="entropy-badge" title="Shannon entropy in bits">0 bits</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+          <button id="btn-store"        class="btn btn-secondary">💾 Save to History</button>
+          <button id="btn-check-breach" class="btn btn-accent">🔍 Check Breaches</button>
+          <button id="btn-export-pdf"   class="btn btn-outline">📄 Export PDF</button>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid">
+
+        <!-- Crack Time Card -->
+        <div class="card">
+          <h3 class="card-title">⏱ Crack Time</h3>
+          <div class="crack-table">
+            <div class="crack-row">
+              <span class="crack-label">Online attack (throttled)</span>
+              <span id="crack-online" class="crack-value">—</span>
+            </div>
+            <div class="crack-row">
+              <span class="crack-label">Offline GPU crack</span>
+              <span id="crack-gpu" class="crack-value">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checks Card -->
+        <div class="card">
+          <h3 class="card-title">✅ Security Checks</h3>
+          <ul id="checks-list" class="checks-list">
+            <li class="check-item pending" data-key="length_ok">   <span class="check-icon">○</span> Min 12 characters</li>
+            <li class="check-item pending" data-key="has_upper">   <span class="check-icon">○</span> Uppercase letters</li>
+            <li class="check-item pending" data-key="has_lower">   <span class="check-icon">○</span> Lowercase letters</li>
+            <li class="check-item pending" data-key="has_digit">   <span class="check-icon">○</span> Numbers</li>
+            <li class="check-item pending" data-key="has_special"> <span class="check-icon">○</span> Special characters</li>
+            <li class="check-item pending" data-key="no_repeat">   <span class="check-icon">○</span> No repeated chars</li>
+            <li class="check-item pending" data-key="no_sequence"> <span class="check-icon">○</span> No sequences (abc,123)</li>
+            <li class="check-item pending" data-key="not_common">  <span class="check-icon">○</span> Not a common password</li>
+            <li class="check-item pending" data-key="not_dict">    <span class="check-icon">○</span> Not a dictionary word</li>
+          </ul>
+        </div>
+
+        <!-- Character Stats Card -->
+        <div class="card">
+          <h3 class="card-title">📊 Character Breakdown</h3>
+          <div class="stat-bars">
+            <div class="stat-row">
+              <span class="stat-label">Uppercase</span>
+              <div class="stat-track"><div id="stat-upper" class="stat-fill upper"></div></div>
+              <span id="stat-upper-n" class="stat-num">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Lowercase</span>
+              <div class="stat-track"><div id="stat-lower" class="stat-fill lower"></div></div>
+              <span id="stat-lower-n" class="stat-num">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Digits</span>
+              <div class="stat-track"><div id="stat-digits" class="stat-fill digits"></div></div>
+              <span id="stat-digits-n" class="stat-num">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Special</span>
+              <div class="stat-track"><div id="stat-special" class="stat-fill special"></div></div>
+              <span id="stat-special-n" class="stat-num">0</span>
+            </div>
+          </div>
+          <p class="char-total">Total length: <strong id="char-total">0</strong></p>
+        </div>
+
+        <!-- Entropy Graph Card -->
+        <div class="card entropy-card">
+          <h3 class="card-title">📈 Entropy Gauge</h3>
+          <div class="entropy-gauge-wrap">
+            <canvas id="entropy-canvas" width="200" height="110"></canvas>
+            <div class="entropy-overlay">
+              <span id="entropy-value-big">0</span>
+              <span class="entropy-unit">bits</span>
+            </div>
+          </div>
+          <div class="entropy-scale">
+            <span>0</span><span>25 (Weak)</span><span>60 (OK)</span><span>80+ (Strong)</span>
+          </div>
+        </div>
+
+      </div><!-- /results-grid -->
+
+      <!-- Weaknesses + Suggestions -->
+      <div class="feedback-grid">
+        <div class="card feedback-card">
+          <h3 class="card-title">⚠️ Weaknesses</h3>
+          <ul id="weakness-list" class="feedback-list">
+            <li class="placeholder">Enter a password to see analysis</li>
+          </ul>
+        </div>
+        <div class="card feedback-card">
+          <h3 class="card-title">💡 Suggestions</h3>
+          <ul id="suggestion-list" class="feedback-list">
+            <li class="placeholder">Suggestions will appear here</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Breach result banner (hidden until checked) -->
+      <div id="breach-banner" class="breach-banner hidden"></div>
+
+      <!-- Save label modal (lightweight inline) -->
+      <div id="save-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+          <h3>Save Password Record</h3>
+          <p>Give this entry an optional label (e.g. "Gmail", "Work VPN").</p>
+          <input id="save-label" type="text" class="modal-input" placeholder="Label (optional)" maxlength="100" />
+          <div class="modal-actions">
+            <button id="modal-cancel" class="btn btn-outline">Cancel</button>
+            <button id="modal-confirm" class="btn btn-accent">Save</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+    <!-- /panel-analyzer -->
+
+
+    <!-- ══════════════════ GENERATOR PANEL ══════════════════ -->
+    <section id="panel-generator" class="panel">
+
+      <div class="hero-headline">
+        <h1>Generate a Secure Password</h1>
+        <p class="subtitle">Cryptographically secure · Fully customisable</p>
+      </div>
+
+      <div class="card generator-card">
+
+        <div class="gen-controls">
+          <!-- Length Slider -->
+          <div class="control-group">
+            <label class="field-label">Length: <strong id="len-display">16</strong></label>
+            <input type="range" id="gen-length" min="8" max="64" value="16" class="slider" />
+            <div class="slider-bounds"><span>8</span><span>64</span></div>
+          </div>
+
+          <!-- Checkboxes -->
+          <div class="toggle-grid">
+            <label class="toggle-label">
+              <input type="checkbox" id="gen-upper" checked />
+              <span class="toggle-text">Uppercase (A–Z)</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="gen-lower" checked />
+              <span class="toggle-text">Lowercase (a–z)</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="gen-digits" checked />
+              <span class="toggle-text">Numbers (0–9)</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="gen-symbols" checked />
+              <span class="toggle-text">Symbols (!@#…)</span>
+            </label>
+            <label class="toggle-label passphrase-toggle">
+              <input type="checkbox" id="gen-passphrase" />
+              <span class="toggle-text">Passphrase mode</span>
+            </label>
+          </div>
+
+          <button id="btn-generate" class="btn btn-primary full-width">⚡ Generate Passwords</button>
+        </div>
+
+        <!-- Generated Passwords Output -->
+        <div id="generated-list" class="generated-list">
+          <p class="placeholder">Click Generate to create passwords</p>
+        </div>
+
+      </div>
+    </section>
+    <!-- /panel-generator -->
+
+
+    <!-- ══════════════════ HISTORY PANEL ══════════════════ -->
+    <section id="panel-history" class="panel">
+
+      <div class="hero-headline">
+        <h1>Password History</h1>
+        <p class="subtitle">Stored securely as salted hashes · No plaintext ever saved</p>
+      </div>
+
+      <div class="card">
+        <div class="history-toolbar">
+          <p class="history-note">🔐 Passwords are stored as salted SHA-256 hashes. The original passwords cannot be recovered.</p>
+          <button id="btn-refresh-history" class="btn btn-outline">🔄 Refresh</button>
+        </div>
+
+        <div id="history-table-wrap" class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Label</th>
+                <th>Strength</th>
+                <th>Score</th>
+                <th>Saved At (UTC)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="6" class="table-empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Reuse Check -->
+        <div class="reuse-check-wrap">
+          <h3 class="card-title">🔁 Check Password Reuse</h3>
+          <p>Enter a password below to see if it matches any saved record.</p>
+          <div class="input-wrap">
+            <input id="reuse-input" type="password" class="password-field" placeholder="Password to check…" />
+            <button id="btn-check-reuse" class="btn btn-accent">Check</button>
+          </div>
+          <div id="reuse-result" class="reuse-result hidden"></div>
+        </div>
+      </div>
+    </section>
+    <!-- /panel-history -->
+
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="site-footer">
+    <p>PassGuard · Built with Python, Flask &amp; ❤️ · For educational &amp; portfolio use</p>
+    <p class="footer-note">⚠️ Never use a real password on an untrusted web tool. This project is for learning.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
